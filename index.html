@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ApexPulse Rewards — Daily Engagement Hub</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #040d12;
+      --bg-surface: rgba(12, 28, 36, 0.88);
+      --bg-elevated: rgba(20, 44, 54, 0.72);
+      --border-soft: rgba(45, 212, 191, 0.14);
+      --text-primary: #f0fdfa;
+      --text-secondary: #94a3b8;
+      --brand-teal: #14b8a6;
+      --brand-emerald: #10b981;
+      --brand-gold: #fbbf24;
+      --brand-sky: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, #0f3a3e 0%, #040d12 45%),
+        radial-gradient(circle at bottom right, #082f49 0%, #040d12 55%);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 85px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      padding: 14px;
+    }
+
+    /* Hero Profile Card */
+    .hero-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 18px 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      margin-bottom: 14px;
+      backdrop-filter: blur(14px);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--brand-teal), var(--brand-sky));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #042f2e;
+      box-shadow: 0 6px 16px rgba(20, 184, 166, 0.35);
+    }
+
+    .profile-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .profile-name {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .wallet-chip {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      padding: 7px 14px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wallet-amount {
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--brand-gold);
+    }
+
+    .progress-track {
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 10px;
+      height: 7px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--brand-teal), var(--brand-emerald));
+      border-radius: 10px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 7px;
+    }
+
+    /* Bottom/Top Segmented Nav */
+    .nav-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: rgba(12, 28, 36, 0.75);
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      padding: 9px 2px;
+      border-radius: 12px;
+      color: var(--text-secondary);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item .ico {
+      font-size: 15px;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--brand-teal), var(--brand-emerald));
+      color: #042f2e;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(20, 184, 166, 0.32);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: slideUp 0.22s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .sec-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--brand-teal);
+      background: rgba(20, 184, 166, 0.12);
+      border: 1px solid rgba(20, 184, 166, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Reward Vault Cards */
+    .vault-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .vault-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .vault-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(20, 184, 166, 0.1);
+      border: 1px solid rgba(20, 184, 166, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .vault-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 2px;
+    }
+
+    .vault-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .pts-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--brand-emerald);
+      background: rgba(16, 185, 129, 0.14);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand-teal), var(--brand-sky));
+      border: none;
+      color: #042f2e;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 9px 13px;
+      border-radius: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(20, 184, 166, 0.28);
+      transition: transform 0.1s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.95);
+    }
+
+    .btn-primary:disabled {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Glass Panels */
+    .glass-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .invite-box {
+      text-align: center;
+      padding: 10px 4px;
+    }
+
+    .invite-box h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .invite-box p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .copy-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .field-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--border-soft);
+      border-radius: 11px;
+      padding: 11px 12px;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--brand-teal);
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--brand-emerald), #059669);
+      border: none;
+      color: #ffffff;
+      padding: 13px;
+      font-size: 13.5px;
+      font-weight: 900;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-outline {
+      width: 100%;
+      background: rgba(20, 184, 166, 0.12);
+      border: 1px solid rgba(20, 184, 166, 0.38);
+      color: #99f6e4;
+      padding: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 11px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-size: 19px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .hist-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 12px;
+    }
+
+    .hist-row:last-child {
+      border-bottom: none;
+    }
+
+    .pill-pending {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--brand-gold);
+    }
+
+    .policy-note {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-align: center;
+      margin-top: 12px;
+      line-height: 1.4;
+      padding: 0 6px;
+    }
+
+    /* Toast */
+    .toast-msg {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0f292e;
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      color: #f0fdfa;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1000;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1100;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-bg.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #0c1c24;
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 24px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <div class="container">
+    <!-- Top Hero Card -->
+    <div class="hero-card">
+      <div class="hero-top">
+        <div class="profile-box">
+          <div class="avatar-circle" id="avatarEl">A</div>
+          <div>
+            <div class="profile-label">ApexPulse Rewards</div>
+            <div class="profile-name" id="nameEl">Member</div>
+          </div>
+        </div>
+        <div class="wallet-chip">
+          <span>💎</span>
+          <span class="wallet-amount" id="balEl">0.00</span>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="goalFill"></div>
+      </div>
+      <div class="progress-meta">
+        <span>Daily Activity Milestone</span>
+        <span id="goalText">0 / 100 PTS</span>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-bar">
+      <button class="nav-item active" onclick="openTab('bonuses', this)">
+        <span class="ico">🎁</span>
+        <span>Bonus</span>
+      </button>
+      <button class="nav-item" onclick="openTab('activities', this)">
+        <span class="ico">⚡</span>
+        <span>Tasks</span>
+      </button>
+      <button class="nav-item" onclick="openTab('invite', this)">
+        <span class="ico">🤝</span>
+        <span>Refer</span>
+      </button>
+      <button class="nav-item" onclick="openTab('cashout', this)">
+        <span class="ico">💳</span>
+        <span>Payout</span>
+      </button>
+      <button class="nav-item" onclick="openTab('analytics', this)">
+        <span class="ico">📈</span>
+        <span>Stats</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: OPTIONAL BONUS VAULTS (Policy-Safe, Non-Coercive Wording) -->
+    <div class="tab-panel active" id="tab-bonuses">
+      <div class="sec-head">
+        <span>Optional Bonus Drops</span>
+        <span class="sec-badge">4 Vaults</span>
+      </div>
+
+      <div class="vault-card">
+        <div class="vault-left">
+          <div class="vault-icon">📦</div>
+          <div>
+            <div class="vault-title">Morning Gift Box</div>
+            <div class="vault-desc">Optional hourly loyalty drop</div>
+            <span class="pts-tag">+1.50 PTS</span>
+          </div>
+        </div>
+        <button class="btn-primary" id="slot-btn-1" onclick="triggerBonus(1)">GET BONUS</button>
+      </div>
+
+      <div class="vault-card">
+        <div class="vault-left">
+          <div class="vault-icon">🪙</div>
+          <div>
+            <div class="vault-title">Emerald Token Pack</div>
+            <div class="vault-desc">Claim extra member points</div>
+            <span class="pts-tag">+1.50 PTS</span>
+          </div>
+        </div>
+        <button class="btn-primary" id="slot-btn-2" onclick="triggerBonus(2)">GET BONUS</button>
+      </div>
+
+      <div class="vault-card">
+        <div class="vault-left">
+          <div class="vault-icon">🌟</div>
+          <div>
+            <div class="vault-title">Pulse Surprise Crate</div>
+            <div class="vault-desc">Unlock bonus milestone energy</div>
+            <span class="pts-tag">+1.50 PTS</span>
+          </div>
+        </div>
+        <button class="btn-primary" id="slot-btn-3" onclick="triggerBonus(3)">GET BONUS</button>
+      </div>
+
+      <div class="vault-card">
+        <div class="vault-left">
+          <div class="vault-icon">🏆</div>
+          <div>
+            <div class="vault-title">VIP Loyalty Chest</div>
+            <div class="vault-desc">Collect special daily perk</div>
+            <span class="pts-tag">+2.00 PTS</span>
+          </div>
+        </div>
+        <button class="btn-primary" id="slot-btn-4" onclick="triggerBonus(4)">GET BONUS</button>
+      </div>
+
+      <div class="policy-note">
+        All bonus vaults are completely optional. Explore daily check-ins, community tasks, or invite friends to earn anytime.
+      </div>
+    </div>
+
+    <!-- TAB 2: TASKS -->
+    <div class="tab-panel" id="tab-activities">
+      <div class="sec-head">
+        <span>Daily Engagement</span>
+        <span class="sec-badge">Free Rewards</span>
+      </div>
+
+      <div class="vault-card">
+        <div class="vault-left">
+          <div class="vault-icon">📅</div>
+          <div>
+            <div class="vault-title">Daily Check-in</div>
+            <div class="vault-desc">Collect your daily visit reward</div>
+            <span class="pts-tag">+5.00 PTS</span>
+          </div>
+        </div>
+        <button class="btn-primary" id="btnCheckin" onclick="doDailyCheckin()">CLAIM</button>
+      </div>
+
+      <div class="vault-card">
+        <div class="vault-left">
+          <div class="vault-icon">📣</div>
+          <div>
+            <div class="vault-title">Community Updates</div>
+            <div class="vault-desc">Visit our official announcement hub</div>
+            <span class="pts-tag">+3.00 PTS</span>
+          </div>
+        </div>
+        <button class="btn-primary" id="btnCommunity" onclick="doCommunityTask()">VISIT</button>
+      </div>
+
+      <div class="vault-card">
+        <div class="vault-left">
+          <div class="vault-icon">🧩</div>
+          <div>
+            <div class="vault-title">Read Hub Guidelines</div>
+            <div class="vault-desc">Quickly review fair play rules</div>
+            <span class="pts-tag">+2.00 PTS</span>
+          </div>
+        </div>
+        <button class="btn-primary" id="btnGuide" onclick="doGuideTask()">OPEN</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: REFER -->
+    <div class="tab-panel" id="tab-invite">
+      <div class="sec-head">
+        <span>Partner Program</span>
+        <span class="sec-badge">20% Share</span>
+      </div>
+
+      <div class="glass-panel invite-box">
+        <div style="font-size: 36px; margin-bottom: 6px;">🌐</div>
+        <h3>Grow With Friends</h3>
+        <p>Invite real members using your personal link. Receive <strong>+5.00 PTS</strong> welcome bonus for each valid invite plus ongoing activity rewards.</p>
+
+        <div class="copy-row">
+          <input type="text" class="field-input" id="refUrlField" readonly value="Loading..." />
+          <button class="btn-primary" onclick="copyInvite()">COPY</button>
+        </div>
+        <button class="btn-outline" onclick="shareInvite()">📤 Share via Telegram</button>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Invited Members</div>
+          <div class="metric-val" id="mRefCount">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Referral Earnings</div>
+          <div class="metric-val" id="mRefEarn">0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: PAYOUT -->
+    <div class="tab-panel" id="tab-cashout">
+      <div class="sec-head">
+        <span>Payout Center</span>
+        <span class="sec-badge">Min. 50 PTS</span>
+      </div>
+
+      <div class="glass-panel">
+        <h3 style="font-size: 15px; margin-bottom: 4px;">Request Withdrawal</h3>
+        <p style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 14px;">
+          Payout requests are verified manually within 24–48 hours.
+        </p>
+
+        <div class="field-group">
+          <label class="field-label">Select Method</label>
+          <select class="field-input" id="payMethod">
+            <option value="bKash">bKash (Personal)</option>
+            <option value="Nagad">Nagad (Personal)</option>
+            <option value="USDT (TRC20)">USDT (TRC20)</option>
+            <option value="Payeer">Payeer</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Account / Wallet Number</label>
+          <input type="text" class="field-input" id="payAccount" placeholder="017XXXXXXXX / Wallet Address" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Points Amount</label>
+          <input type="number" class="field-input" id="payAmount" placeholder="Minimum 50 PTS" />
+        </div>
+
+        <button class="btn-submit" onclick="requestPayout()">SUBMIT REQUEST</button>
+      </div>
+
+      <div class="glass-panel">
+        <div class="sec-head" style="margin-bottom: 6px;">
+          <span>Payout History</span>
+        </div>
+        <div id="histList" style="font-size: 12px; color: var(--text-secondary);">No requests yet.</div>
+      </div>
+    </div>
+
+    <!-- TAB 5: ANALYTICS & ADMIN CONFIG -->
+    <div class="tab-panel" id="tab-analytics">
+      <div class="sec-head">
+        <span>Member Overview</span>
+        <span class="sec-badge">Active</span>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Lifetime Earned</div>
+          <div class="metric-val" id="mTotalEarn">0.00</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Bonuses Opened</div>
+          <div class="metric-val" id="mClaims">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Payout Requests</div>
+          <div class="metric-val" id="mPayouts">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Member ID</div>
+          <div class="metric-val" id="mUserId" style="font-size: 14px; padding-top: 4px;">#0000</div>
+        </div>
+      </div>
+
+      <div class="glass-panel">
+        <div class="sec-head" style="margin-bottom: 8px;">
+          <span>Admin Notification Bot</span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Bot Token</label>
+          <input type="text" class="field-input" id="inBotToken" placeholder="Optional override token" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Admin Chat ID</label>
+          <input type="text" class="field-input" id="inChatId" placeholder="Numeric Telegram Chat ID" />
+        </div>
+        <button class="btn-outline" onclick="saveAdminBot()">Save Bot Settings</button>
+        <button class="btn-outline" onclick="sendTestPing()">Send Test Alert</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-bg" id="confirmModal">
+    <div class="modal-box">
+      <div style="font-size: 38px; margin-bottom: 10px;">✅</div>
+      <h3 style="font-size: 17px; margin-bottom: 8px;">Request Received</h3>
+      <p style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 18px;" id="confirmText">
+        Your payout request has been saved and queued for admin review.
+      </p>
+      <button class="btn-primary" style="width: 100%; padding: 12px;" onclick="closeConfirm()">DONE</button>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================
+    // 1. CONFIGURATION — INSERT YOUR NEW ADSGRAM BLOCK IDS
+    // =====================================================
+    const APP_CONFIG = {
+      BLOCK_IDS: {
+        1: "YOUR_BLOCK_ID_1",
+        2: "YOUR_BLOCK_ID_2",
+        3: "YOUR_BLOCK_ID_3",
+        4: "YOUR_BLOCK_ID_4"
+      },
+      REWARDS: { 1: 1.5, 2: 1.5, 3: 1.5, 4: 2.0 },
+      COMMUNITY_URL: "https://t.me/",
+      BOT_USERNAME: "YOUR_BOT_USERNAME",
+      TELEGRAM_BOT_TOKEN: "YOUR_BOT_TOKEN_HERE",
+      ADMIN_CHAT_ID: "YOUR_ADMIN_CHAT_ID_HERE"
+    };
+
+    // =====================================================
+    // 2. TELEGRAM INIT
+    // =====================================================
+    const tg = window.Telegram && window.Telegram.WebApp;
+    let memberId = localStorage.getItem("ap_uid");
+    let memberName = "Member";
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const u = tg.initDataUnsafe.user;
+        memberId = String(u.id);
+        memberName = u.first_name || "Member";
+        localStorage.setItem("ap_uid", memberId);
+      }
+    }
+
+    if (!memberId) {
+      memberId = "AP" + Math.floor(100000 + Math.random() * 900000);
+      localStorage.setItem("ap_uid", memberId);
+    }
+
+    document.getElementById("nameEl").innerText = memberName;
+    document.getElementById("avatarEl").innerText = memberName[0].toUpperCase();
+    document.getElementById("mUserId").innerText = "#" + memberId;
+
+    // =====================================================
+    // 3. STATE
+    // =====================================================
+    let bal = parseFloat(localStorage.getItem("ap_bal") || "0.00");
+    let totalEarn = parseFloat(localStorage.getItem("ap_total_earn") || "0.00");
+    let claims = parseInt(localStorage.getItem("ap_claims") || "0", 10);
+    let payouts = parseInt(localStorage.getItem("ap_payouts") || "0", 10);
+    let dailyGoal = parseInt(localStorage.getItem("ap_goal") || "0", 10);
+    let refCount = parseInt(localStorage.getItem("ap_ref_cnt") || "0", 10);
+    let refEarn = parseFloat(localStorage.getItem("ap_ref_earn") || "0.00");
+    let checkinDate = localStorage.getItem("ap_checkin") || "";
+    let historyArr = JSON.parse(localStorage.getItem("ap_hist") || "[]");
+
+    // Referral link attribution
+    const params = new URLSearchParams(window.location.search);
+    const refParam = params.get("ref") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param);
+    if (refParam && refParam !== memberId && !localStorage.getItem("ap_ref_by")) {
+      localStorage.setItem("ap_ref_by", refParam);
+      bal += 2.0;
+      totalEarn += 2.0;
+      persist();
+      setTimeout(() => notify("Welcome bonus +2.00 PTS added!"), 800);
+    }
+
+    function persist() {
+      localStorage.setItem("ap_bal", bal.toFixed(2));
+      localStorage.setItem("ap_total_earn", totalEarn.toFixed(2));
+      localStorage.setItem("ap_claims", claims);
+      localStorage.setItem("ap_payouts", payouts);
+      localStorage.setItem("ap_goal", dailyGoal);
+      localStorage.setItem("ap_ref_cnt", refCount);
+      localStorage.setItem("ap_ref_earn", refEarn.toFixed(2));
+      localStorage.setItem("ap_checkin", checkinDate);
+      localStorage.setItem("ap_hist", JSON.stringify(historyArr));
+    }
+
+    function buildInviteUrl() {
+      if (APP_CONFIG.BOT_USERNAME && !APP_CONFIG.BOT_USERNAME.includes("YOUR_")) {
+        return `https://t.me/${APP_CONFIG.BOT_USERNAME}?start=${memberId}`;
+      }
+      return `${window.location.origin}${window.location.pathname}?ref=${memberId}`;
+    }
+
+    // =====================================================
+    // 4. UI RENDERING
+    // =====================================================
+    function render() {
+      document.getElementById("balEl").innerText = bal.toFixed(2);
+      document.getElementById("mTotalEarn").innerText = totalEarn.toFixed(2);
+      document.getElementById("mClaims").innerText = claims;
+      document.getElementById("mPayouts").innerText = payouts;
+      document.getElementById("mRefCount").innerText = refCount;
+      document.getElementById("mRefEarn").innerText = refEarn.toFixed(2);
+      document.getElementById("refUrlField").value = buildInviteUrl();
+
+      const pct = Math.min(100, (dailyGoal / 100) * 100);
+      document.getElementById("goalFill").style.width = pct + "%";
+      document.getElementById("goalText").innerText = `${dailyGoal} / 100 PTS`;
+
+      const now = Date.now();
+      for (let i = 1; i <= 4; i++) {
+        const end = parseInt(localStorage.getItem("ap_cd_" + i) || "0", 10);
+        const btn = document.getElementById("slot-btn-" + i);
+        if (now < end) {
+          const mins = Math.ceil((end - now) / 60000);
+          btn.disabled = true;
+          btn.innerText = mins + "m left";
+        } else {
+          btn.disabled = false;
+          btn.innerText = "GET BONUS";
+        }
+      }
+
+      const today = new Date().toISOString().slice(0, 10);
+      const bCheck = document.getElementById("btnCheckin");
+      if (checkinDate === today) {
+        bCheck.disabled = true;
+        bCheck.innerText = "DONE";
+      } else {
+        bCheck.disabled = false;
+        bCheck.innerText = "CLAIM";
+      }
+
+      if (localStorage.getItem("ap_t_comm") === "1") {
+        const b = document.getElementById("btnCommunity");
+        b.disabled = true;
+        b.innerText = "DONE";
+      }
+      if (localStorage.getItem("ap_t_guide") === "1") {
+        const b = document.getElementById("btnGuide");
+        b.disabled = true;
+        b.innerText = "DONE";
+      }
+
+      const hList = document.getElementById("histList");
+      if (historyArr.length === 0) {
+        hList.innerHTML = "No requests yet.";
+      } else {
+        hList.innerHTML = historyArr.slice(0, 5).map(r => `
+          <div class="hist-row">
+            <div>
+              <strong>${r.method}</strong> • ${r.amount} PTS<br/>
+              <span style="color: var(--text-secondary); font-size: 10.5px;">${r.date}</span>
+            </div>
+            <span class="pill-pending">${r.status}</span>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("inBotToken").value = localStorage.getItem("ap_bt") || "";
+      document.getElementById("inChatId").value = localStorage.getItem("ap_cid") || "";
+    }
+
+    function notify(msg) {
+      const el = document.getElementById("toastMsg");
+      el.innerText = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function openTab(tabName, el) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+      el.classList.add("active");
+    }
+
+    // =====================================================
+    // 5. OPTIONAL BONUS TRIGGER (ADSGRAM SDK)
+    // =====================================================
+    function triggerBonus(slot) {
+      const bId = APP_CONFIG.BLOCK_IDS[slot];
+      if (!window.Adsgram || !bId || bId.includes("YOUR_")) {
+        notify("Bonus vault is being prepared. Please try soon.");
+        return;
+      }
+
+      notify("Opening bonus vault...");
+      try {
+        const adCtrl = window.Adsgram.init({ blockId: bId });
+        adCtrl.show()
+          .then(() => {
+            const pts = APP_CONFIG.REWARDS[slot] || 1.5;
+            bal += pts;
+            totalEarn += pts;
+            claims += 1;
+            dailyGoal += 10;
+            // 1 hour cooldown per individual vault
+            localStorage.setItem("ap_cd_" + slot, Date.now() + 3600000);
+            persist();
+            render();
+            notify(`+${pts.toFixed(2)} PTS bonus unlocked!`);
+          })
+          .catch(() => {
+            notify("Bonus drop was closed early.");
+          });
+      } catch (err) {
+        notify("Unable to open bonus right now.");
+      }
+    }
+
+    function doDailyCheckin() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (checkinDate === today) return;
+      checkinDate = today;
+      bal += 5.0;
+      totalEarn += 5.0;
+      dailyGoal += 20;
+      persist();
+      render();
+      notify("+5.00 PTS Daily Check-in received!");
+    }
+
+    function doCommunityTask() {
+      if (localStorage.getItem("ap_t_comm") === "1") return;
+      window.open(APP_CONFIG.COMMUNITY_URL, "_blank");
+      setTimeout(() => {
+        localStorage.setItem("ap_t_comm", "1");
+        bal += 3.0;
+        totalEarn += 3.0;
+        persist();
+        render();
+        notify("+3.00 PTS Community reward added!");
+      }, 1400);
+    }
+
+    function doGuideTask() {
+      if (localStorage.getItem("ap_t_guide") === "1") return;
+      localStorage.setItem("ap_t_guide", "1");
+      bal += 2.0;
+      totalEarn += 2.0;
+      persist();
+      render();
+      notify("+2.00 PTS Fair Play reward added!");
+    }
+
+    // =====================================================
+    // 6. INVITE & PAYOUT
+    // =====================================================
+    function copyInvite() {
+      const f = document.getElementById("refUrlField");
+      f.select();
+      navigator.clipboard.writeText(f.value).then(() => {
+        notify("Invite link copied!");
+      }).catch(() => {
+        document.execCommand("copy");
+        notify("Invite link copied!");
+      });
+    }
+
+    function shareInvite() {
+      const url = buildInviteUrl();
+      const txt = encodeURIComponent("Join ApexPulse Rewards for daily check-ins and optional bonus drops!");
+      window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${txt}`, "_blank");
+    }
+
+    function getBotCreds() {
+      return {
+        token: localStorage.getItem("ap_bt") || APP_CONFIG.TELEGRAM_BOT_TOKEN,
+        chatId: localStorage.getItem("ap_cid") || APP_CONFIG.ADMIN_CHAT_ID
+      };
+    }
+
+    function saveAdminBot() {
+      const t = document.getElementById("inBotToken").value.trim();
+      const c = document.getElementById("inChatId").value.trim();
+      if (t) localStorage.setItem("ap_bt", t);
+      if (c) localStorage.setItem("ap_cid", c);
+      notify("Bot settings saved!");
+    }
+
+    function postTelegram(text) {
+      const { token, chatId } = getBotCreds();
+      if (!token || !chatId || token.includes("YOUR_") || chatId.includes("YOUR_")) {
+        return Promise.resolve(false);
+      }
+      return fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, text: text, parse_mode: "HTML" })
+      }).then(r => r.ok).catch(() => false);
+    }
+
+    function sendTestPing() {
+      postTelegram(`🔔 <b>ApexPulse Test Alert</b>
+Member: ${memberName} (#${memberId})`)
+        .then(ok => notify(ok ? "Test alert sent!" : "Please set valid Token & Chat ID."));
+    }
+
+    function requestPayout() {
+      const method = document.getElementById("payMethod").value;
+      const account = document.getElementById("payAccount").value.trim();
+      const amount = parseFloat(document.getElementById("payAmount").value || "0");
+
+      if (!account) { notify("Enter your account or wallet number."); return; }
+      if (amount < 50) { notify("Minimum payout is 50 PTS."); return; }
+      if (amount > bal) { notify("Insufficient balance."); return; }
+
+      bal -= amount;
+      payouts += 1;
+      historyArr.unshift({ method, account, amount: amount.toFixed(2), date: new Date().toLocaleDateString(), status: "Pending" });
+      persist();
+      render();
+
+      const msg =
+        `💳 <b>New Payout Request — ApexPulse</b>
+` +
+        `👤 Member: ${memberName} (#${memberId})
+` +
+        `🏦 Method: ${method}
+` +
+        `📱 Account: <code>${account}</code>
+` +
+        `💎 Amount: ${amount.toFixed(2)} PTS`;
+      postTelegram(msg);
+
+      document.getElementById("payAccount").value = "";
+      document.getElementById("payAmount").value = "";
+      document.getElementById("confirmModal").classList.add("show");
+    }
+
+    function closeConfirm() {
+      document.getElementById("confirmModal").classList.remove("show");
+    }
+
+    setInterval(render, 60000);
+    render();
+  </script>
+</body>
+</html>
